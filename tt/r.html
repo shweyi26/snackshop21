@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snack Corner</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d84315">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/737/737967.png">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Roboto+Mono&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Roboto Mono', monospace;background:linear-gradient(135deg,#fff6e5,#ffe0b2);color:#1e1e1e;min-height:100vh;}
+.container{max-width:1200px;margin:auto;padding:1rem;}
+#menu,#cart,#admin{display:none;}
+.title{font-family:'Pacifico',cursive;font-size:6rem;color:#d84315;text-align:center;margin-bottom:1rem;}
+button{cursor:pointer;transition:0.3s;}
+button:active{transform:scale(0.95);}
+.btn{padding:.6rem 1.2rem;border:none;border-radius:12px;font-weight:600;}
+.primary{background:#d84315;color:#fff;}
+.danger{background:#e53935;color:#fff;}
+.top-icons{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.top-left-icons{display:flex;gap:0.8rem;}
+.contact-icon{font-size:1.5rem;color:#fff;background:#d84315;border-radius:50%;width:50px;height:50px;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 8px rgba(0,0,0,0.1);transition:0.25s;text-decoration:none;}
+.contact-icon:hover{transform:scale(1.1);background:#b71c1c;}
+.top-right-icons{display:flex;gap:0.8rem;}
+.cart-icon{font-size:1.5rem;color:#fff;background:#d84315;border-radius:50%;width:50px;height:50px;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 8px rgba(0,0,0,0.1);transition:0.25s;}
+.cart-icon:hover{transform:scale(1.1);background:#b71c1c;}
+.cart-count{position:absolute;top:-6px;right:-10px;background:#e53935;color:#fff;font-size:12px;padding:2px 6px;border-radius:50%;}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;}
+
+
+.food-card {
+    background: #ffffff;
+    border-radius: 20px; 
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 10px; 
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+    border: 2px solid #f0f0f0; 
+    position: relative;
+}
+
+
+.food-card:hover {
+    transform: translateY(-8px) scale(1.02); 
+    background: #ffffff;
+    box-shadow: 0 20px 40px rgba(216, 67, 21, 0.15);
+    border-color: #d84315; 
+}
+
+.food-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px; 
+    background: #f8f8f8;
+    transition: transform 0.4s ease;
+}
+
+.food-card:hover img {
+    transform: scale(1.05); 
+}
+
+.food-info {
+    padding: 12px 5px 5px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    text-align: center;
+}
+
+.food-info b {
+    font-size: 1.15rem;
+    color: #222;
+    margin-bottom: 2px;
+}
+
+
+.price-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.price {
+    color: #d84315;
+    font-weight: 800;
+    font-size: 1.3rem;
+}
+
+.old-price {
+    text-decoration: line-through;
+    color: #0f0e0e;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.discount-tag {
+    background: #ffebee;
+    color: #c62828;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid #ffcdd2;
+}
+
+.discount-badge-corner {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #e53935;
+    color: white;
+    font-weight: bold;
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    z-index: 2;
+}
+/* ------------------------ */
+
+.food-card .btn.primary {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 8px;
+    box-shadow: 0 4px 10px rgba(216, 67, 21, 0.2);
+}
+
+.in{color:#2e7d32;font-weight:600;}
+.out{color:#c62828;font-weight:600;}
+input{width:100%;padding:.7rem;margin:.3rem 0;border-radius:10px;border:1px solid #ddd;font-family:'Roboto Mono', monospace;}
+#adminContent{margin-top:1.5rem;border-top:2px solid #eee;padding-top:1rem;max-height:70vh;overflow-y:auto;}
+.stock-btn{width:100%;padding:.5rem;border:none;border-radius:10px;color:#fff;font-weight:600;margin-top:4px;}
+.stock-btn.in{background:#2e7d32;}
+.stock-btn.out{background:#c62828;}
+.discount-btn {background: #fbc02d; color: #333; width: 100%; margin-top: 4px; font-weight: bold;} /* Yellow button for discount */
+
+.menu-title {
+    text-align: center;
+    font-family: 'Pacifico', cursive;
+    font-size: 2.8rem;
+    color: #d84315;
+    margin: 2rem 0;
+}
+.flying-item {
+    position: fixed;
+    z-index: 9999;
+    width: 35px;
+    height: 35px;
+    background: #d84315;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    pointer-events: none;
+    transition: all 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+@keyframes cartPop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.4); }
+    50% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}
+.cart-bounce { animation: cartPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;}
+input, textarea {
+    width: 100%; padding: .7rem; margin: .3rem 0; border-radius: 10px; border: 1px solid #ddd; font-family: 'Roboto Mono', monospace; outline: none;
+}
+input:focus, textarea:focus { border-color: #d84315; }
+.cart-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 1rem 0.5rem;
+    border-bottom: 4px solid #d84315; margin-bottom: 8px; border-radius: 4px; 
+}
+.cart-item:last-child { border-bottom: none; }
+.running-text {
+    background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 50px; border: 1px solid rgba(216, 67, 21, 0.2); margin: 0 1rem 1.5rem 1rem; 
+    color: #d84315; padding: 12px 0; overflow: hidden; white-space: nowrap; font-family: 'Pacifico', cursive; 
+    font-size: 1.6rem; box-shadow: 0 4px 15px rgba(216, 67, 21, 0.08); display: flex; align-items: center;
+}
+.running-text span { display: inline-block; padding-left: 100%; animation: scrollText 20s linear infinite; text-shadow: 1px 1px 2px rgba(0,0,0,0.03); }
+@keyframes scrollText{0%{transform:translateX(0%);}100%{transform:translateX(-100%);}}
+@media(max-width:768px){.title{font-size:2.2rem;}.menu-title{font-size:2.2rem;}.contact-icon,.cart-icon{width:45px;height:45px;font-size:1.3rem;}}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="welcome" style="display:block;text-align:center;margin-top:20vh;">
+        <div class="title">Welcome to Snack Corner</div>
+        <p style="margin-bottom:2rem;">Your favorite snacks delivered!!</p>
+        <button class="btn primary" onclick="show('menu')">Explore Menu</button>
+    </div>
+
+    <div id="menu">
+        <div class="top-icons">
+            <div class="top-left-icons">
+                <a href="tel:09779525371" class="contact-icon" title="Call / KPay"><i class="fas fa-phone"></i></a>
+                <a href="https://t.me/Yee5SW" target="_blank" class="contact-icon" title="Message on Telegram"><i class="fab fa-telegram-plane"></i></a>
+            </div>
+            <div class="menu-title">Our Items</div>
+
+            <div class="top-right-icons">
+                <div style="position:relative;">
+                    <i class="fas fa-shopping-cart cart-icon" onclick="show('cart')"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+                <i class="fas fa-user-cog cart-icon" onclick="show('admin')"></i>
+            </div>
+        </div>
+        <div id="runningText" class="running-text" style="display:none"><span id="runningTextContent"></span></div>
+        <div class="food-grid" id="foodList">Loading items...</div>
+    </div>
+
+    <div id="cart">
+       <div class="top-icons">
+         <i class="fas fa-arrow-left cart-icon" onclick="show('menu')"></i>
+       </div>
+    
+       <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+         <i class="fas fa-shopping-basket" style="color: #d84315;"></i> Your Order
+       </h3>
+
+       <div id="cartItems"></div>
+          <h4 style="margin:1rem 0; border-top: 1px solid #ddd; padding-top: 10px;">
+            Total - <span id="totalPrice">0.00  Kyats</span>
+          </h4>
+    
+       <div style="position: relative; margin-bottom: 8px;">
+          <i class="fas fa-user" style="position: absolute; left: 12px; top: 15px; color: #888;"></i>
+          <input id="name" placeholder="Full Name" style="padding-left: 35px;">
+       </div>
+
+       <div style="position: relative; margin-bottom: 8px;">
+          <i class="fas fa-hotel" style="position: absolute; left: 12px; top: 15px; color: #888;"></i>
+          <input id="hostel" placeholder="Hostel/Room No." style="padding-left: 35px;">
+       </div>
+
+       <div style="position: relative; margin-bottom: 8px;">
+          <i class="fas fa-phone-alt" style="position: absolute; left: 12px; top: 15px; color: #888;"></i>
+          <input id="phone" placeholder="Phone Number" style="padding-left: 35px;">
+       </div>
+    
+       <div style="position: relative; margin-bottom: 8px;">
+          <i class="fas fa-comment-dots" style="position: absolute; left: 12px; top: 15px; color: #888;"></i>
+          <textarea id="orderMsg" placeholder="Any messages for us???" 
+            style="width:100%; padding: .7rem .7rem .7rem 35px; margin:.3rem 0; border-radius:10px; border:1px solid #ddd; font-family:inherit; min-height: 80px; resize: none;"></textarea>
+       </div>
+
+       <button class="btn primary" style="width:100%; margin-top:1rem; display: flex; justify-content: center; align-items: center; gap: 10px;" onclick="placeOrder()">
+         <i class="fas fa-paper-plane"></i> Confirm Order
+       </button>
+    
+        <p style="text-align:center; margin-top:15px; color:#d84315; font-weight:bold; font-size: 0.85rem;">
+          <i class="fas fa-info-circle"></i> Orders can be paid with Cash or KPay(09-779525371)
+        </p>
+    </div>
+
+    <div id="admin">
+        <div class="top-icons"><i class="fas fa-arrow-left cart-icon" onclick="show('menu')"></i></div>
+        <h3>Admin Panel</h3>
+        <div id="loginArea">
+            <input id="adminPass" type="password" placeholder="Enter Admin Password">
+            <button class="btn primary" onclick="login()">Login</button>
+        </div>
+        <div id="adminContent" style="display:none">
+            <h4>Add New Product</h4>
+            <input id="newName" placeholder="Product Name">
+            <input id="newPrice" type="number" placeholder="Price">
+            <input id="newImg" type="file" accept="image/*">
+            <button class="btn primary" onclick="addFood()" id="addBtn">Upload & Add Product</button>
+
+            <h4 style="margin-top:2rem">Manage Inventory</h4>
+            <div class="food-grid" id="adminFood"></div>
+
+            <h4 style="margin-top:2rem">Running Text</h4>
+            <input id="newText" placeholder="Add running text">
+            <button class="btn primary" onclick="addRunningText()">Add</button>
+            <div id="runningTextAdmin"></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAcC--9gqyvSKgNJgXn8PxhUZkNANkgEFY",
+  authDomain: "shwe-yi-win23.firebaseapp.com",
+  projectId: "shwe-yi-win23",
+  storageBucket: "shwe-yi-win23.firebasestorage.app",
+  appId: "1:358130981782:web:6afb45eb96eb41bb7"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const foodCol = collection(db,'foods');
+const runningTextCol = collection(db,'runningText');
+
+const ADMIN_PASSWORD = "555555";
+const IMGBB_API_KEY = "7ecf9bb152629974bc5018633b8de663";
+const TELEGRAM_BOT_TOKEN = "8200977847:AAHYUxSQdfk_rcZgLKgJcqtoD6NK6o8T4OM";
+const TELEGRAM_CHAT_ID = "7905877302";
+
+let cart=[];
+
+window.show=(id)=>{document.querySelectorAll('#welcome,#menu,#cart,#admin').forEach(el=>el.style.display='none');document.getElementById(id).style.display='block'; if(id==='menu') renderMenu();};
+
+function renderMenu(){
+    const container = document.getElementById('foodList'); 
+    container.innerHTML = 'Loading items...';
+    
+    onSnapshot(foodCol, snap => {
+        container.innerHTML = '';
+        let items = [];
+        
+        snap.forEach(d => {
+            const f = d.data(); 
+            f.id = d.id; 
+            items.push(f);
+        });
+
+        items.sort((a, b) => {
+            if (a.inStock !== b.inStock) return b.inStock - a.inStock;
+            return (a.sortOrder || 99) - (b.sortOrder || 99);
+        });
+
+        items.forEach(f => {
+            const card = document.createElement('div');
+            card.className = 'food-card';
+            
+            
+            let priceHTML = '';
+            let discountBadge = '';
+            
+            if(f.originalPrice && f.originalPrice > f.price) {
+                let savedAmount = f.originalPrice - f.price;
+                priceHTML = `
+                    <div class="price-container">
+                        <span class="old-price">${f.originalPrice}</span>
+                        <span class="price">${f.price} Kyats</span>
+                    </div>
+                    <div class="discount-tag">Save ${savedAmount} Kyats!</div>
+                `;
+                discountBadge = `<div class="discount-badge-corner">-${savedAmount} Kyats</div>`;
+            } else {
+                priceHTML = `<div class="price">${f.price} Kyats</div>`;
+            }
+
+            card.innerHTML = `
+                ${f.inStock && discountBadge ? discountBadge : ''}
+                <img src="${f.img || 'https://via.placeholder.com/300x180'}" loading="lazy">
+                <div class="food-info">
+                    <b>${f.name}</b>
+                    ${priceHTML}
+                    <div class="${f.inStock ? 'in' : 'out'}">${f.inStock ? 'In Stock' : 'Out of Stock'}</div>
+                    ${f.inStock ? `<button class="btn primary" onclick="addToCart('${f.id}','${f.name}',${f.price}, event)">Add to Cart</button>` : ''}
+                </div>`;
+            container.appendChild(card);
+        });
+    });
+
+    const menuText = document.getElementById('runningTextContent');
+    onSnapshot(runningTextCol, snap => {
+        let txt = ''; 
+        snap.forEach(d => { txt += d.data().text + ' • '; });
+        menuText.innerHTML = txt; 
+        document.getElementById('runningText').style.display = txt ? 'block' : 'none';
+    });
+}
+
+window.addToCart = (id, name, price, event) => {
+    cart.push({id, name, price});
+    updateCartUI();
+
+    const cartIcon = document.querySelector('.fa-shopping-cart');
+    const target = cartIcon.getBoundingClientRect();
+    
+    const flyer = document.createElement('div');
+    flyer.className = 'flying-item';
+    flyer.innerHTML = '<i class="fas fa-plus"></i>';
+    flyer.style.left = event.clientX + 'px';
+    flyer.style.top = event.clientY + 'px';
+    document.body.appendChild(flyer);
+
+    setTimeout(() => {
+        flyer.style.left = (target.left + 10) + 'px';
+        flyer.style.top = (target.top + 10) + 'px';
+        flyer.style.transform = 'scale(0.1)'; 
+        flyer.style.opacity = '0';
+    }, 50);
+
+    setTimeout(() => {
+        flyer.remove();
+        const cartWrapper = document.querySelector('.fa-shopping-cart').parentElement;
+        cartWrapper.classList.add('cart-bounce');
+        setTimeout(() => { cartWrapper.classList.remove('cart-bounce'); }, 600);
+    }, 1200);
+};
+
+function updateCartUI() {
+    const list = document.getElementById('cartItems');
+    let total = 0;
+    list.innerHTML = '';
+    
+    const groupedCart = {};
+    cart.forEach((item) => {
+        if (!groupedCart[item.name]) {
+            groupedCart[item.name] = { price: item.price, qty: 0 };
+        }
+        groupedCart[item.name].qty++;
+    });
+
+    Object.entries(groupedCart).forEach(([name, data]) => {
+        const itemTotal = data.qty * data.price;
+        total += itemTotal;
+
+        const itemRow = document.createElement('div');
+        itemRow.className = 'cart-item';
+        itemRow.innerHTML = `
+            <div style="flex: 1;">
+                <b style="color: #d84315;">${data.qty}</b> x <span>${name}</span>
+                <div style="font-size: 0.8rem; color: #888;">${data.qty} * ${data.price} = ${itemTotal} Kyats</div>
+            </div>
+            <button class="btn danger" onclick="removeFromCartByName('${name}')" style="padding:5px 10px; border-radius: 8px;">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+        list.appendChild(itemRow);
+    });
+
+    document.getElementById('totalPrice').textContent = total.toFixed(2) + " Kyats";
+    document.getElementById('cartCount').textContent = cart.length;
+}
+
+window.removeFromCartByName = (name) => {
+    cart = cart.filter(item => item.name !== name);
+    updateCartUI();
+};
+
+window.login=()=>{const pass=document.getElementById('adminPass').value; if(pass===ADMIN_PASSWORD){document.getElementById('loginArea').style.display='none'; document.getElementById('adminContent').style.display='block'; renderAdmin(); renderRunningText();} else alert("Incorrect Password");};
+
+async function uploadToImgBB(file){const form=new FormData(); form.append('image',file); const res=await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`,{method:'POST',body:form}); const data=await res.json(); if(data.success) return data.data.url; throw new Error("Upload failed");}
+
+window.addFood=async ()=>{
+    const name=document.getElementById('newName').value;
+    const price=document.getElementById('newPrice').value;
+    const file=document.getElementById('newImg').files[0];
+    
+    if(!name||!price) return alert("Name and Price required");
+    try{
+        let imgUrl=''; if(file) imgUrl=await uploadToImgBB(file);
+        await addDoc(foodCol,{name,price:Number(price),img:imgUrl,inStock:true,createdAt:serverTimestamp()});
+        document.getElementById('newName').value=''; document.getElementById('newPrice').value=''; document.getElementById('newImg').value='';
+        alert("Added successfully!");
+    } catch(e){alert("Error adding item")}
+};
+
+function renderAdmin(){
+    const container=document.getElementById('adminFood');
+    onSnapshot(foodCol,snap=>{
+        container.innerHTML=''; 
+        let inStock=[], outStock=[]; 
+        snap.forEach(d=>{const f=d.data(); f.id=d.id; if(f.inStock) inStock.push(f); else outStock.push(f);}); 
+        const items=[...inStock,...outStock];
+        
+        items.forEach(f=>{
+            const card=document.createElement('div');
+            card.className='food-card';
+            
+            
+            let isDiscounted = f.originalPrice && f.originalPrice > f.price;
+            let currentDisplay = isDiscounted 
+                ? `<span style="color:red; font-size:12px;">(Discounted from ${f.originalPrice})</span>` 
+                : `<span style="color:green; font-size:12px;">(Normal Price)</span>`;
+
+            card.innerHTML=`
+                <img src="${f.img||'https://via.placeholder.com/300x180'}">
+                <div class="food-info">
+                    <input id="n-${f.id}" value="${f.name}">
+                    <input id="p-${f.id}" type="number" value="${f.price}">
+                    ${currentDisplay}
+                    
+                    <label style="font-size:12px; margin-top:5px;">Change Photo:</label>
+                    <input type="file" id="file-${f.id}" accept="image/*">
+                    
+                    <div style="display:flex; gap:5px; width:100%; margin-top:5px;">
+                        <button class="stock-btn ${f.inStock?'in':'out'}" onclick="toggleStock('${f.id}',${f.inStock})">${f.inStock?'Mark Out':'Mark In'}</button>
+                    </div>
+
+                    <button class="btn discount-btn" onclick="setDiscount('${f.id}', ${f.price}, ${f.originalPrice || 'null'})">
+                        <i class="fas fa-tags"></i> Set Discount
+                    </button>
+
+                    <button class="btn primary" style="width:100%; margin-top:5px;" onclick="saveItem('${f.id}')">Save Changes</button>
+                    <button class="btn danger" style="width:100%;margin-top:5px;" onclick="deleteFoodItem('${f.id}')">Delete</button>
+                </div>`;
+            container.appendChild(card);
+        });
+    });
+}
+
+
+window.setDiscount = async (id, currentPrice, oldOriginal) => {
+   
+    let basePrice = oldOriginal ? oldOriginal : currentPrice;
+    
+    
+    let salePrice = prompt(`Enter the NEW SALE PRICE for this item.\n(Normal Price is: ${basePrice} Kyats)\n\nTo Remove Discount: Enter ${basePrice} or higher.`);
+    
+    if (salePrice === null) return; 
+    
+    salePrice = Number(salePrice);
+    if(isNaN(salePrice)) return alert("Please enter a valid number");
+
+   
+    if (salePrice < basePrice && salePrice > 0) {
+        
+        await updateDoc(doc(db,'foods',id), {
+            price: salePrice,
+            originalPrice: basePrice
+        });
+        alert(`Discount Applied! Price is now ${salePrice}. Savings: ${basePrice - salePrice}`);
+    } else {
+       
+        await updateDoc(doc(db,'foods',id), {
+            price: basePrice,
+            originalPrice: null 
+        });
+        alert("Discount Removed. Price restored to normal.");
+    }
+};
+
+
+window.deleteFoodItem=async (id)=>{if(confirm("Are you sure?")) await deleteDoc(doc(db,'foods',id));}
+
+window.saveItem=async (id)=>{const name=document.getElementById(`n-${id}`).value; const price=document.getElementById(`p-${id}`).value; const file=document.getElementById(`file-${id}`).files[0]; try{let updateData={name,price:Number(price)}; if(file) updateData.img=await uploadToImgBB(file); await updateDoc(doc(db,'foods',id),updateData); alert("Updated!");} catch(e){alert("Update failed")}};
+window.toggleStock=async (id,currentStatus)=>{await updateDoc(doc(db,'foods',id),{inStock:!currentStatus});}
+
+window.addRunningText=async ()=>{const txt=document.getElementById('newText').value.trim(); if(!txt) return alert("Enter text"); await addDoc(runningTextCol,{text:txt,createdAt:serverTimestamp()}); document.getElementById('newText').value=''; renderRunningText();}
+function renderRunningText(){const container=document.getElementById('runningTextAdmin'); onSnapshot(runningTextCol,snap=>{container.innerHTML=''; snap.forEach(d=>{const t=d.data(); const id=d.id; const div=document.createElement('div'); div.style.display='flex'; div.style.alignItems='center'; div.style.margin='3px 0'; div.innerHTML=`<span style="flex:1">${t.text}</span> <button class="btn danger" onclick="deleteRunningText('${id}')">X</button>`; container.appendChild(div);});});}
+window.deleteRunningText=async (id)=>{await deleteDoc(doc(db,'runningText',id)); renderRunningText();}
+
+window.placeOrder = async () => {
+    const name = document.getElementById('name').value; 
+    const hostel = document.getElementById('hostel').value; 
+    const phone = document.getElementById('phone').value;
+    const msg = document.getElementById('orderMsg').value;
+
+    if(cart.length === 0 || !name || !phone) return alert("Enter name, phone and add items");
+    
+    const summary = {};
+    cart.forEach(i => {
+        if(!summary[i.name]) summary[i.name] = {qty: 0, price: i.price};
+        summary[i.name].qty++;
+    });
+
+    let itemsText = Object.entries(summary).map(([n, d]) => {
+        return `• ${n}: ${d.qty} x ${d.price} = ${d.qty * d.price} Kyats`;
+    }).join('\n');
+
+    let total = cart.reduce((a, b) => a + b.price, 0);
+
+    let text = `📦 *New Order*\n\n` +
+               `👤 Name: ${name}\n` +
+               `🏠 Hostel: ${hostel}\n` +
+               `📞 Phone: ${phone}\n` +
+               `💬 Msg: ${msg || 'None'}\n\n` +
+               `🛒 *Items:*\n${itemsText}\n\n` +
+               `💰 *Total: ${total} Kyats*`;
+
+    try { 
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text, parse_mode: 'Markdown' })
+        }); 
+        alert("Order sent!"); 
+        cart = []; updateCartUI(); document.getElementById('orderMsg').value = ''; show('menu');
+    } catch(e) { alert("Telegram error. Check connection."); }
+};
+
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('App Ready for Offline Use'))
+      .catch(err => console.log('SW Error:', err));
+  });
+}
+</script>
+</body>
+</html>
